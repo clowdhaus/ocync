@@ -42,6 +42,8 @@ deny = [
 skip = [
   { crate = "core-foundation@0.9" },  # system-configuration (hyper-util) vs security-framework
   { crate = "syn@2" },                # async-stream / aws-smithy macros (syn 2) vs serde/clap/schemars derives (syn 3)
+  { crate = "windows-link@0.2" },     # windows-only: tokio, mio, reqwest stay on 0.2 while anstyle-wincon uses 0.101
+  { crate = "windows-sys@0.61" },     # windows-only: same split
 ]
 
 [sources]

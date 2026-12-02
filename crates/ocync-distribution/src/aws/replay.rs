@@ -219,7 +219,7 @@ impl Replay {
         let mut response = http::Response::builder().status(exchange.status);
         for (name, values) in &exchange.response_headers {
             for value in values {
-                response = response.header(name, value);
+                response = response.header(name, value.as_bytes());
             }
         }
         reqwest::Response::from(response.body(exchange.body).unwrap())

@@ -552,7 +552,7 @@ async fn handle_request(
 /// Convert a synchronously-built error message into a simple response.
 fn error_response(code: u16, msg: String) -> Response<ProxyBody> {
     let body = Full::new(Bytes::from(msg))
-        .map_err(|e: Infallible| BodyError(e.to_string()))
+        .map_err(|e: Infallible| -> BodyError { match e {} })
         .boxed_unsync();
     Response::builder()
         .status(StatusCode::from_u16(code).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR))

@@ -2912,7 +2912,6 @@ name = "sbom"
 version = "0.9.0"
 dependencies = [
  "clap",
- "serde",
  "serde_json",
 ]
 

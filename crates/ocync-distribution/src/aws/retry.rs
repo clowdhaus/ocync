@@ -258,7 +258,7 @@ impl Partition {
     /// Spend `cost` from the quota, or `false` when too little is left.
     fn spend(&self, cost: u32) -> bool {
         self.available
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
                 left.checked_sub(cost)
             })
             .is_ok()
@@ -268,7 +268,7 @@ impl Partition {
     fn refund(&self, amount: u32) {
         let _ = self
             .available
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
                 Some(left.saturating_add(amount).min(self.capacity))
             });
     }

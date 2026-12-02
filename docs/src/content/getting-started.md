@@ -71,7 +71,7 @@ cargo install --locked ocync
 cargo install --locked ocync --no-default-features --features non-fips
 ```
 
-Minimum Rust version: 1.94 (edition 2024).
+Minimum Rust version: 1.100 (edition 2024).
 
 ### Verify installation
 
