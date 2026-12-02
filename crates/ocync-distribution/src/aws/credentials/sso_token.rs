@@ -439,6 +439,7 @@ mod tests {
 
     use super::*;
     use crate::aws::host::{Clock, Env, Fs, Network};
+    use crate::aws::replay::{Replay, record};
     use crate::test_logs::capture_logs;
 
     /// The session every test loads, as upstream's tests name it.
@@ -896,13 +897,24 @@ mod tests {
     /// refresh, which the chain's timeout would cut off with no token.
     #[tokio::test(start_paused = true)]
     async fn uses_the_cached_token_when_a_refresh_hangs() {
+        // Replayed rather than served: a real connection takes real time,
+        // which the paused clock would skip past to the connect timeout.
+        let hung = record(
+            0,
+            &http::Method::POST,
+            "https://oidc.invalid/token",
+            serde_json::json!({}),
+            http::StatusCode::OK,
+            serde_json::json!({}),
+            b"{}",
+        );
+        let replay = Replay::of([hung]).delayed(0, Duration::from_secs(3600));
         let server = MockServer::start().await;
-        Mock::given(method("POST"))
-            .respond_with(created("newtoken", None).set_delay(Duration::from_secs(3600)))
-            .mount(&server)
-            .await;
         let home = Home::new("hangs", &refreshable("2021-12-25T13:33:00Z"));
-        let host = home.host(&server, "2021-12-25T13:30:00Z");
+        let host = Host {
+            network: Network::Replay(Arc::new(replay)),
+            ..home.host(&server, "2021-12-25T13:30:00Z")
+        };
         let started = tokio::time::Instant::now();
         assert_eq!(
             load_on(&host, SESSION).await.unwrap().as_str(),

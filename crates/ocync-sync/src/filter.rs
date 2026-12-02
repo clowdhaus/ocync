@@ -391,7 +391,7 @@ impl FilterConfig {
         }
 
         if track {
-            drop_reasons.sort_by(|a, b| b.count.cmp(&a.count));
+            drop_reasons.sort_by_key(|a| std::cmp::Reverse(a.count));
         }
 
         // Track-only: the hot path discards the report.

@@ -325,7 +325,7 @@ pub(super) mod tests {
                 "#!/bin/bash\necho \"$@\" >> '{log}'\n\
                  case \"$*\" in\n\
                  *list*) echo x >> '{dir}/lists'\n\
-                   if [ \"$(wc -l < '{dir}/lists')\" = 1 ]; then\n\
+                   if [ \"$(wc -l < '{dir}/lists' | tr -d ' ')\" = 1 ]; then\n\
                      printf 'ocync-bench-run-old-r1/bench/a\\nocync-bench-run-old-r1/bench/b\\nocync-bench\\nother/x\\n'\n\
                    else\n\
                      printf 'ocync-bench-run-2026-10-30-120000-r1/bench/a\\nocync-bench-run-2026-10-30-120000-r2/bench/a\\nocync-bench-run-2026-10-30-120000-r2/bench/b\\nocync-bench-run-2026-10-30-120000-r3\\nocync-bench-run-2026-10-30-120000-r10/bench/a\\nocync-bench-run-new-r1/bench/a\\nocync-bench\\n'\n\
