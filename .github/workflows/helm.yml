@@ -44,15 +44,18 @@ jobs:
       - if: needs.changes.outputs.helm == 'true'
         run: helm template ocync charts/ocync
       - name: Install helm-unittest
-        # helm-unittest is a helm plugin (not a standalone binary). `helm plugin
-        # install --version <ref>` selects a specific git tag of the plugin repo.
+        # A helm plugin (not a standalone binary), pinned with its sha256. Helm's
+        # own check needs the author's key on this machine, so it is off.
         if: needs.changes.outputs.helm == 'true'
         env:
-          HELM_UNITTEST_VERSION: v1.0.3
+          HELM_UNITTEST_VERSION: v1.3.0
+          HELM_UNITTEST_SHA256: cc13dc1d4a50327f99472d9b058dda56024aa846e418358ccdf7d740fe544ed6
         run: |
           set -euo pipefail
-          helm plugin install https://github.com/helm-unittest/helm-unittest \
-            --version "${HELM_UNITTEST_VERSION}"
+          curl -fsSL -o /tmp/unittest.tgz \
+            "https://github.com/helm-unittest/helm-unittest/releases/download/${HELM_UNITTEST_VERSION}/unittest-${HELM_UNITTEST_VERSION#v}.tgz"
+          echo "${HELM_UNITTEST_SHA256}  /tmp/unittest.tgz" | sha256sum -c -
+          helm plugin install --verify=false /tmp/unittest.tgz
           helm unittest --help > /dev/null
       - name: Run helm-unittest
         # Asserts behavioral contracts on the rendered chart (Tier 1 wiring,
@@ -67,8 +70,8 @@ jobs:
         # matches what helm-docs would generate.
         if: needs.changes.outputs.helm == 'true'
         env:
-          HELM_DOCS_VERSION: v1.14.2
-          HELM_DOCS_SHA256: a8cf72ada34fad93285ba2a452b38bdc5bd52cc9a571236244ec31022928d6cc
+          HELM_DOCS_VERSION: v1.16.1
+          HELM_DOCS_SHA256: cb5c16ef31b591c4cfe9c11ff164ec4df9edb9f62c479bfac32749a6af496f8a
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/helm-docs.tgz \
@@ -95,8 +98,8 @@ jobs:
         # API discovery from a live cluster, which we don't have in CI.
         if: needs.changes.outputs.helm == 'true'
         env:
-          KUBECONFORM_VERSION: v0.6.7
-          KUBECONFORM_SHA256: 95f14e87aa28c09d5941f11bd024c1d02fdc0303ccaa23f61cef67bc92619d73
+          KUBECONFORM_VERSION: v0.8.0
+          KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/kubeconform.tgz \

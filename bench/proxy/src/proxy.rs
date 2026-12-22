@@ -301,7 +301,10 @@ fn into_parts(reader: BufReader<TcpStream>) -> (TcpStream, Vec<u8>) {
 /// Build the TLS `ServerConfig` using the shared CA to resolve leaf
 /// certs on demand (one per SNI host).
 fn build_server_config(ca: Arc<CaSigner>) -> ServerConfig {
-    let mut cfg = ServerConfig::builder()
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let mut cfg = ServerConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .expect("aws-lc-rs supports the default TLS versions")
         .with_no_client_auth()
         .with_cert_resolver(Arc::new(DynamicResolver { ca }));
     cfg.alpn_protocols = vec![b"http/1.1".to_vec()];

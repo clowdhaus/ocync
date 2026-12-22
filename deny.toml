@@ -31,18 +31,18 @@ deny = [
   { crate = "openssl-sys", wrappers = [] },
   { crate = "ring", wrappers = [] },
   # Pure-Rust hashes and a ChaCha20 generator sit outside the FIPS module.
-  # Only the testcontainers dev dependency may pull the generator.
-  { crate = "sha2", wrappers = [] },
+  # Only the testcontainers dev dependency may pull the generator and sha2.
+  { crate = "sha2", wrappers = ["bollard-llb"] },
   { crate = "hmac", wrappers = [] },
   { crate = "chacha20", wrappers = ["rand"] },
-  { crate = "rand", wrappers = ["bollard", "ferroid"] },
+  { crate = "rand", wrappers = ["bollard", "bollard-llb", "ferroid"] },
 ]
 # Transitive duplicates from AWS SDK + testcontainers ecosystem version splits.
 # These are unavoidable until upstream unifies major versions.
 skip = [
-  { crate = "core-foundation@0.9" },  # system-configuration (hyper-util) vs security-framework
   { crate = "syn@2" },                # async-stream / aws-smithy macros (syn 2) vs serde/clap/schemars derives (syn 3)
   { crate = "windows-link@0.2" },     # windows-only: tokio, mio, reqwest stay on 0.2 while anstyle-wincon uses 0.101
+  { crate = "windows-link@0.100" },   # not built here: jni, through bollard's platform verifier
   { crate = "windows-sys@0.61" },     # windows-only: same split
 ]
 

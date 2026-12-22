@@ -36,11 +36,11 @@ pub fn label(value: &str) -> String {
     format!("{LABEL_KEY}={value}")
 }
 
-/// testcontainers 0.28's fixed timeout on each Docker request. Not
+/// testcontainers 0.29's fixed timeout on each Docker request. Not
 /// exported, so an upgrade rechecks it.
 const CLIENT_TIMEOUT: Duration = Duration::from_secs(120);
 
-/// testcontainers 0.28's timeout on starting a created container. Not
+/// testcontainers 0.29's timeout on starting a created container. Not
 /// exported, so an upgrade rechecks it.
 const START_TIMEOUT: Duration = Duration::from_secs(60);
 

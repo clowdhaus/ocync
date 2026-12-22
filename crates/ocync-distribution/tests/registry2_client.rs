@@ -147,7 +147,13 @@ async fn sweep_removes_only_containers_past_their_age() {
     let image = format!("{}:{}", common::REGISTRY_NAME, common::REGISTRY_TAG);
     // Pulled only when missing, as testcontainers does, to spare Docker
     // Hub's pull limit.
-    match docker.inspect_image(&image).await {
+    match docker
+        .inspect_image(
+            &image,
+            None::<bollard::query_parameters::InspectImageOptions>,
+        )
+        .await
+    {
         Ok(_) => {}
         Err(bollard::errors::Error::DockerResponseServerError {
             status_code: common::NOT_FOUND,
