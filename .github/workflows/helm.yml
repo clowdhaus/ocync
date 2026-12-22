@@ -44,15 +44,18 @@ jobs:
       - if: needs.changes.outputs.helm == 'true'
         run: helm template ocync charts/ocync
       - name: Install helm-unittest
-        # helm-unittest is a helm plugin (not a standalone binary). `helm plugin
-        # install --version <ref>` selects a specific git tag of the plugin repo.
+        # A helm plugin (not a standalone binary), pinned with its sha256. Helm's
+        # own check needs the author's key on this machine, so it is off.
         if: needs.changes.outputs.helm == 'true'
         env:
           HELM_UNITTEST_VERSION: v1.3.0
+          HELM_UNITTEST_SHA256: cc13dc1d4a50327f99472d9b058dda56024aa846e418358ccdf7d740fe544ed6
         run: |
           set -euo pipefail
-          helm plugin install https://github.com/helm-unittest/helm-unittest \
-            --version "${HELM_UNITTEST_VERSION}"
+          curl -fsSL -o /tmp/unittest.tgz \
+            "https://github.com/helm-unittest/helm-unittest/releases/download/${HELM_UNITTEST_VERSION}/unittest-${HELM_UNITTEST_VERSION#v}.tgz"
+          echo "${HELM_UNITTEST_SHA256}  /tmp/unittest.tgz" | sha256sum -c -
+          helm plugin install --verify=false /tmp/unittest.tgz
           helm unittest --help > /dev/null
       - name: Run helm-unittest
         # Asserts behavioral contracts on the rendered chart (Tier 1 wiring,
