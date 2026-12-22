@@ -48,7 +48,7 @@ jobs:
         # install --version <ref>` selects a specific git tag of the plugin repo.
         if: needs.changes.outputs.helm == 'true'
         env:
-          HELM_UNITTEST_VERSION: v1.0.3
+          HELM_UNITTEST_VERSION: v1.3.0
         run: |
           set -euo pipefail
           helm plugin install https://github.com/helm-unittest/helm-unittest \
@@ -67,8 +67,8 @@ jobs:
         # matches what helm-docs would generate.
         if: needs.changes.outputs.helm == 'true'
         env:
-          HELM_DOCS_VERSION: v1.14.2
-          HELM_DOCS_SHA256: a8cf72ada34fad93285ba2a452b38bdc5bd52cc9a571236244ec31022928d6cc
+          HELM_DOCS_VERSION: v1.16.1
+          HELM_DOCS_SHA256: cb5c16ef31b591c4cfe9c11ff164ec4df9edb9f62c479bfac32749a6af496f8a
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/helm-docs.tgz \
@@ -95,8 +95,8 @@ jobs:
         # API discovery from a live cluster, which we don't have in CI.
         if: needs.changes.outputs.helm == 'true'
         env:
-          KUBECONFORM_VERSION: v0.6.7
-          KUBECONFORM_SHA256: 95f14e87aa28c09d5941f11bd024c1d02fdc0303ccaa23f61cef67bc92619d73
+          KUBECONFORM_VERSION: v0.8.0
+          KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/kubeconform.tgz \
